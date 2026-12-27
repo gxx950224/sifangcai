@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --cream-bg: #FFF9F0;
+    --paper-card: #FFFDF9;
+    --ink: #3A271B;
+    --ink-muted: #7D6352;
+    --terracotta: #D95B38;
+    --terracotta-dark: #BA4524;
+    --honey: #E89B3C;
+    --herb: #4D8B55;
+    --line: #EADAC6;
+  }
+
+  html,
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background-color: #EFE5D8;
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+}
+
+.font-serif-warm {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+}
+
+/* Soft notebook paper feel */
+.paper-surface {
+  background-color: #FFF9F0;
+  background-image: radial-gradient(rgba(186, 134, 88, 0.08) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+.hand-card {
+  background: #FFFDF9;
+  border: 1.5px solid #EBDAC6;
+  box-shadow: 0 3px 10px rgba(99, 62, 34, 0.06);
+}
+
+.hand-dashed {
+  border: 1.5px dashed #DFC7AC;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,0 +1,8 @@
+# 把 menu.yourdomain.com 替换为你已解析到阿里云服务器的域名
+# Caddy 会自动申请并续期免费 HTTPS 证书
+
+menu.yourdomain.com {
+    reverse_proxy 127.0.0.1:3080 {
+        flush_interval -1
+    }
+}
