@@ -1,54 +1,63 @@
 <view class="page-pad">
   <view class="header-row">
     <view>
-      <view class="page-h1">🛒 家庭买菜清单</view>
+      <view class="page-h1">🛒 家庭买菜备忘</view>
       <view class="page-sub">逛菜场随手勾选，家人手机自动同步</view>
     </view>
-    <view class="sync-btn" bindtap="syncOrders">🔄 汇总订单 ({{activeOrdersCount}})</view>
+    <view wx:if="{{loggedIn}}" class="sync-btn" bindtap="syncOrders">🔄 汇总菜谱 ({{activeOrdersCount}})</view>
   </view>
 
-  <!-- Manual quick add -->
-  <view class="card add-bar">
-    <input class="add-name" value="{{newName}}" placeholder="补记：如小葱、鸡蛋、生抽" maxlength="50" bindinput="onNameInput" />
-    <input class="add-amt" value="{{newAmount}}" placeholder="用量" maxlength="40" bindinput="onAmountInput" />
-    <view class="add-btn" bindtap="addManual">+</view>
+  <view wx:if="{{!loggedIn}}" class="card guest-card">
+    <view class="guest-emoji">🥬</view>
+    <view class="guest-title">登录后同步家庭共享买菜备忘</view>
+    <view class="guest-desc">选好今日家常菜后会自动汇总所需食材，也可以随手补记家里缺的油盐葱姜，全家人实时勾选同步。</view>
+    <button class="btn-primary guest-btn" bindtap="goLogin">登录 / 注册家人账号</button>
   </view>
 
-  <view class="sec-bar">
-    <text class="sec-t">待采购（{{pendingItems.length}}）</text>
-  </view>
-
-  <view wx:if="{{pendingItems.length === 0}}" class="card empty-card">
-    <view class="empty-emoji">🧺</view>
-    <view class="empty-t">当前没有待买的食材</view>
-    <view class="empty-s">提交点单时会自动把所需食材加到这里，也可以手动补记</view>
-  </view>
-
-  <view wx:for="{{pendingItems}}" wx:key="id" class="card g-row">
-    <view class="g-check" data-id="{{item.id}}" data-checked="{{false}}" bindtap="toggleItem"></view>
-    <view class="g-mid" data-id="{{item.id}}" data-checked="{{false}}" bindtap="toggleItem">
-      <view class="g-top">
-        <text class="g-name">{{item.name}}</text>
-        <text class="g-amt">{{item.amount}}</text>
-      </view>
-      <view wx:if="{{item.dishesText}}" class="g-dishes">用于：{{item.dishesText}}</view>
-    </view>
-    <view wx:if="{{item.canDelete}}" class="g-del" data-id="{{item.id}}" bindtap="deleteItem">🗑️</view>
-  </view>
-
-  <block wx:if="{{checkedItems.length > 0}}">
-    <view class="sec-bar mt-32">
-      <text class="sec-t muted">已放入菜篮（{{checkedItems.length}}）</text>
-      <text class="clear-btn" bindtap="clearChecked">清空已买</text>
+  <block wx:else>
+    <!-- Manual quick add -->
+    <view class="card add-bar">
+      <input class="add-name" value="{{newName}}" placeholder="补记：如小葱、鸡蛋、生抽" maxlength="50" bindinput="onNameInput" />
+      <input class="add-amt" value="{{newAmount}}" placeholder="用量" maxlength="40" bindinput="onAmountInput" />
+      <view class="add-btn" bindtap="addManual">+</view>
     </view>
 
-    <view wx:for="{{checkedItems}}" wx:key="id" class="g-row g-row-done">
-      <view class="g-check-done" data-id="{{item.id}}" data-checked="{{true}}" bindtap="toggleItem">✓</view>
-      <view class="g-mid" data-id="{{item.id}}" data-checked="{{true}}" bindtap="toggleItem">
-        <text class="g-name-done">{{item.name}}</text>
-        <text class="g-amt-done">{{item.amount}}</text>
+    <view class="sec-bar">
+      <text class="sec-t">待采购（{{pendingItems.length}}）</text>
+    </view>
+
+    <view wx:if="{{pendingItems.length === 0}}" class="card empty-card">
+      <view class="empty-emoji">🧺</view>
+      <view class="empty-t">当前没有待买的食材</view>
+      <view class="empty-s">选好今日菜单时会自动把所需食材加到这里，也可以手动补记</view>
+    </view>
+
+    <view wx:for="{{pendingItems}}" wx:key="id" class="card g-row">
+      <view class="g-check" data-id="{{item.id}}" data-checked="{{false}}" bindtap="toggleItem"></view>
+      <view class="g-mid" data-id="{{item.id}}" data-checked="{{false}}" bindtap="toggleItem">
+        <view class="g-top">
+          <text class="g-name">{{item.name}}</text>
+          <text class="g-amt">{{item.amount}}</text>
+        </view>
+        <view wx:if="{{item.dishesText}}" class="g-dishes">用于：{{item.dishesText}}</view>
       </view>
       <view wx:if="{{item.canDelete}}" class="g-del" data-id="{{item.id}}" bindtap="deleteItem">🗑️</view>
     </view>
+
+    <block wx:if="{{checkedItems.length > 0}}">
+      <view class="sec-bar mt-32">
+        <text class="sec-t muted">已放入菜篮（{{checkedItems.length}}）</text>
+        <text class="clear-btn" bindtap="clearChecked">清空已买</text>
+      </view>
+
+      <view wx:for="{{checkedItems}}" wx:key="id" class="g-row g-row-done">
+        <view class="g-check-done" data-id="{{item.id}}" data-checked="{{true}}" bindtap="toggleItem">✓</view>
+        <view class="g-mid" data-id="{{item.id}}" data-checked="{{true}}" bindtap="toggleItem">
+          <text class="g-name-done">{{item.name}}</text>
+          <text class="g-amt-done">{{item.amount}}</text>
+        </view>
+        <view wx:if="{{item.canDelete}}" class="g-del" data-id="{{item.id}}" bindtap="deleteItem">🗑️</view>
+      </view>
+    </block>
   </block>
 </view>

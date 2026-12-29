@@ -4,6 +4,7 @@ const app = getApp();
 
 Page({
   data: {
+    loggedIn: false,
     kitchenName: '小罗私房菜',
     chefBadge: '🔥',
     chefTitle: '新晋私房小当家',
@@ -16,20 +17,23 @@ Page({
   },
 
   async onShow() {
-    const ok = await app.ensureAuthenticated();
-    if (!ok) return;
-    try {
-      await app.refreshBootstrap();
-    } catch {
-      // keep existing cache
-    }
+    await this.loadRankings();
+  },
+
+  goLogin() {
+    app.goLogin();
+  },
+
+  async loadRankings() {
+    const loggedIn = await app.tryRestoreSession();
+    this.setData({ loggedIn });
+    if (!loggedIn) return;
     this.syncView();
   },
 
   async onPullDownRefresh() {
     try {
-      await app.refreshBootstrap();
-      this.syncView();
+      await this.loadRankings();
     } finally {
       wx.stopPullDownRefresh();
     }

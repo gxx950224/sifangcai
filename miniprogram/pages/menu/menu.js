@@ -1,6 +1,7 @@
 const {
   api,
   resolveImageUrl,
+  PREVIEW_SAMPLE_DISHES,
   DISH_CATEGORIES,
   CATEGORY_ICONS,
   MEAL_PERIODS,
@@ -14,10 +15,11 @@ const app = getApp();
 
 Page({
   data: {
+    loggedIn: false,
     member: { nickname: '家人', avatar: '🍽️', role: 'family', spiceLevel: '微辣', dislikes: [], allergies: '' },
     isChef: false,
     kitchenName: '小罗私房菜',
-    announcement: '今天想吃点什么？点好单罗大厨马上系围裙开火～',
+    announcement: '家庭私房菜谱与点菜备忘，今天想吃点什么？',
     dishes: [],
     categoryTabs: [],
     selectedCategory: '全部',
@@ -42,19 +44,13 @@ Page({
   },
 
   async onShow() {
-    const ok = await app.ensureAuthenticated();
-    if (!ok) return;
-    try {
-      await app.refreshBootstrap();
-    } catch (err) {
-      wx.showToast({ title: (err && err.message) || '刷新失败', icon: 'none' });
-    }
+    await app.tryRestoreSession();
     this.syncView();
   },
 
   async onPullDownRefresh() {
     try {
-      await app.refreshBootstrap();
+      await app.tryRestoreSession();
       this.syncView();
     } finally {
       wx.stopPullDownRefresh();
@@ -63,20 +59,25 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: `${this.data.kitchenName}开张啦！快来点今天想吃的菜 🥘`,
+      title: `${this.data.kitchenName}开伙啦！来看看今天想吃哪几道菜 🥘`,
       path: '/pages/menu/menu',
       imageUrl: '/assets/images/kitchen-banner.jpg',
     };
   },
 
+  goLogin() {
+    app.goLogin();
+  },
+
   syncView() {
     const g = app.globalData;
+    const loggedIn = Boolean(g.member);
     const member = g.member || this.data.member;
     const settings = g.settings;
-    const dishes = g.dishes || [];
-    const orders = g.orders || [];
-    const reviews = g.reviews || [];
-    const cart = g.cart || [];
+    const dishes = loggedIn ? g.dishes || [] : PREVIEW_SAMPLE_DISHES;
+    const orders = loggedIn ? g.orders || [] : [];
+    const reviews = loggedIn ? g.reviews || [] : [];
+    const cart = loggedIn ? g.cart || [] : [];
 
     const likeMap = {};
     reviews.forEach((r) => {
@@ -136,7 +137,7 @@ Page({
           ...d,
           displayImage: resolveImageUrl(d.imageUrl),
           displayTags: (d.tags || []).slice(0, 2),
-          statText: likes > 0 ? `🌺${likes}` : cnt > 0 ? `点过${cnt}次` : '',
+          statText: likes > 0 ? `🌺${likes}` : cnt > 0 ? `选过${cnt}次` : '',
           cartQty: cartQtyMap[d.id] || 0,
         };
       });
@@ -156,12 +157,13 @@ Page({
     wx.setNavigationBarTitle({ title: kitchenName });
 
     this.setData({
+      loggedIn,
       member,
-      isChef: member.role === 'chef',
+      isChef: loggedIn && member.role === 'chef',
       kitchenName,
       announcement:
         (settings && settings.announcement) ||
-        '今天想吃点什么？点好单罗大厨马上系围裙开火～',
+        '家庭私房菜谱与点菜备忘，今天想吃点什么？',
       dishes,
       categoryTabs,
       filteredDishes,
@@ -186,6 +188,11 @@ Page({
   },
 
   incDish(e) {
+    if (!this.data.loggedIn) {
+      wx.showToast({ title: '请先登录家人账号开始选菜', icon: 'none' });
+      setTimeout(() => app.goLogin(), 400);
+      return;
+    }
     const id = e.currentTarget.dataset.id;
     const dish = (app.globalData.dishes || []).find((d) => d.id === id);
     if (!dish) return;
@@ -259,12 +266,12 @@ Page({
       this.setData({ cartOpen: false, orderNote: '' });
       await app.refreshBootstrap();
       this.syncView();
-      wx.showToast({ title: '点单已飞往后厨 🍳', icon: 'success' });
+      wx.showToast({ title: '今日菜单已发给大厨 🍳', icon: 'success' });
       setTimeout(() => {
         wx.switchTab({ url: '/pages/orders/orders' });
       }, 600);
     } catch (err) {
-      wx.showToast({ title: (err && err.message) || '下单失败', icon: 'none' });
+      wx.showToast({ title: (err && err.message) || '发送失败', icon: 'none' });
     } finally {
       this.setData({ submittingOrder: false });
     }
@@ -281,12 +288,17 @@ Page({
   },
 
   addDetailToCart() {
+    if (!this.data.loggedIn) {
+      this.setData({ detailDish: null });
+      app.goLogin();
+      return;
+    }
     const d = this.data.detailDish;
     if (!d) return;
     app.updateCart(d, 1);
     this.setData({ detailDish: null });
     this.syncView();
-    wx.showToast({ title: '已加入点餐车', icon: 'none' });
+    wx.showToast({ title: '已加入今日菜单', icon: 'none' });
   },
 
   openRandomModal() {
@@ -302,7 +314,7 @@ Page({
   },
 
   rollRandom() {
-    const available = (app.globalData.dishes || []).filter((d) => d.available);
+    const available = (this.data.dishes || []).filter((d) => d.available);
     if (available.length === 0) {
       wx.showToast({ title: '暂时还没有可点的菜品哦', icon: 'none' });
       return;
@@ -339,6 +351,12 @@ Page({
   },
 
   addPickedToCart() {
+    if (!this.data.loggedIn) {
+      this.setData({ randomOpen: false });
+      wx.showToast({ title: '登录后即可保存今日菜单', icon: 'none' });
+      setTimeout(() => app.goLogin(), 400);
+      return;
+    }
     this.data.pickedDishes.forEach((d) => app.updateCart(d, 1));
     this.setData({ randomOpen: false });
     this.syncView();

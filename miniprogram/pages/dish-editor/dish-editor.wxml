@@ -43,7 +43,7 @@
       >{{item}}</view>
     </view>
 
-    <view class="lbl">💝 趣味互动标价</view>
+    <view class="lbl">💝 趣味家庭约定（非真实支付）</view>
     <input class="input mb-14" value="{{funPrice}}" maxlength="30" placeholder="例如：❤️ 1 颗爱心 / 🧹 负责洗碗" bindinput="onFunPriceInput" />
     <view class="chip-wrap mb-22">
       <view
@@ -93,8 +93,8 @@
   <view class="card sec-card">
     <view class="ing-head">
       <view>
-        <view class="lbl mb-0">🛒 主要食材（自动汇总到买菜清单）</view>
-        <view class="hint">家人点这道菜时会自动带出所需食材</view>
+        <view class="lbl mb-0">🛒 主要食材（自动汇总到买菜备忘）</view>
+        <view class="hint">家人选这道菜时会自动带出所需食材</view>
       </view>
       <view class="add-ing-btn" bindtap="addIngredient">+ 加一行</view>
     </view>
@@ -125,8 +125,8 @@
   <!-- Available switch -->
   <view class="card avail-row">
     <view>
-      <view class="lbl mb-0">今日可点状态</view>
-      <view class="hint">关闭后会显示「今日售罄」，家人暂不可点</view>
+      <view class="lbl mb-0">今日可做状态</view>
+      <view class="hint">关闭后会显示「今日暂歇」，家人暂不可选</view>
     </view>
     <switch checked="{{available}}" color="#4D8B55" bindchange="onAvailableChange" />
   </view>

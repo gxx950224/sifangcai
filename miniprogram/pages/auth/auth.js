@@ -87,4 +87,14 @@ Page({
       this.setData({ submitting: false });
     }
   },
+
+  openPrivacy() {
+    if (typeof wx.openPrivacyContract === 'function') {
+      wx.openPrivacyContract({
+        fail: () => wx.showToast({ title: '请在微信最新版中查看隐私指引', icon: 'none' }),
+      });
+    } else {
+      wx.showToast({ title: '本小程序仅用于家庭内部菜谱备忘', icon: 'none' });
+    }
+  },
 });

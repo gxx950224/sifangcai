@@ -4,6 +4,7 @@ const app = getApp();
 
 Page({
   data: {
+    loggedIn: false,
     newName: '',
     newAmount: '',
     activeOrdersCount: 0,
@@ -12,18 +13,21 @@ Page({
   },
 
   async onShow() {
-    const ok = await app.ensureAuthenticated();
-    if (!ok) return;
     await this.loadGrocery();
   },
 
+  goLogin() {
+    app.goLogin();
+  },
+
   async loadGrocery() {
-    try {
-      await app.refreshBootstrap();
-      this.syncView();
-    } catch (err) {
-      wx.showToast({ title: (err && err.message) || '加载失败', icon: 'none' });
+    const loggedIn = await app.tryRestoreSession();
+    this.setData({ loggedIn });
+    if (!loggedIn) {
+      this.setData({ activeOrdersCount: 0, pendingItems: [], checkedItems: [] });
+      return;
     }
+    this.syncView();
   },
 
   async onPullDownRefresh() {
@@ -67,6 +71,10 @@ Page({
   },
 
   async addManual() {
+    if (!this.data.loggedIn) {
+      app.goLogin();
+      return;
+    }
     const name = this.data.newName.trim();
     if (!name) return;
     try {
@@ -74,19 +82,23 @@ Page({
       this.setData({ newName: '', newAmount: '' });
       await app.refreshBootstrap();
       this.syncView();
-      wx.showToast({ title: '已加入清单', icon: 'none' });
+      wx.showToast({ title: '已加入备忘', icon: 'none' });
     } catch (err) {
       wx.showToast({ title: (err && err.message) || '添加失败', icon: 'none' });
     }
   },
 
   async syncOrders() {
+    if (!this.data.loggedIn) {
+      app.goLogin();
+      return;
+    }
     try {
       const res = await api.syncGroceryFromOrders();
       await app.refreshBootstrap();
       this.syncView();
       wx.showToast({
-        title: res.added > 0 ? `已合并新增 ${res.added} 项食材` : '进行中订单食材已全部在清单里',
+        title: res.added > 0 ? `已合并新增 ${res.added} 项食材` : '今日菜单食材已全部在备忘里',
         icon: 'none',
       });
     } catch (err) {

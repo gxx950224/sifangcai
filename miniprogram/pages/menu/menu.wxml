@@ -5,10 +5,14 @@
     <view class="hero-mask"></view>
 
     <view class="top-bar">
-      <view class="member-pill">
+      <view wx:if="{{loggedIn}}" class="member-pill">
         <text class="member-avatar">{{member.avatar}}</text>
         <text class="member-name">{{member.nickname}}</text>
         <text wx:if="{{isChef}}" class="chef-tag">大厨</text>
+      </view>
+      <view wx:else class="member-pill" bindtap="goLogin">
+        <text class="member-avatar">👋</text>
+        <text class="member-name">登录我家小馆</text>
       </view>
       <view class="top-actions">
         <view wx:if="{{isChef}}" class="btn-top-dark" bindtap="goAddDish">+ 上新菜</view>
@@ -19,10 +23,16 @@
     <view class="signboard">
       <view class="sign-row">
         <text class="sign-title">{{kitchenName}}</text>
-        <text class="pill pill-green">营业中</text>
+        <text class="pill pill-green">今日开伙</text>
       </view>
       <view class="notice-pill">📣 {{announcement}}</view>
     </view>
+  </view>
+
+  <!-- Guest preview hint bar (eliminates forced login wall for review & first visit) -->
+  <view wx:if="{{!loggedIn}}" class="guest-bar" bindtap="goLogin">
+    <text class="guest-text">👀 当前为示例菜谱预览，登录后可同步自家菜谱与点菜备忘</text>
+    <text class="guest-cta">去登录 ›</text>
   </view>
 
   <!-- Search bar -->
@@ -44,7 +54,7 @@
     <image class="empty-img" src="/assets/images/chef-empty.jpg" mode="aspectFit" />
     <view class="empty-title">{{isChef ? '小罗私房菜开张啦！' : '大厨正在整理私房菜谱'}}</view>
     <view class="empty-desc">
-      {{isChef ? '菜单由大厨亲自维护。快上传你的第一道拿手菜，拍张实拍图或挑张手绘插画，家人们马上就能点单！' : '菜单还没有上架菜品，快喊罗大厨上传几道拿手好菜吧～'}}
+      {{isChef ? '菜谱由大厨亲自维护。快上传你的第一道拿手菜，拍张实拍图或挑张手绘插画，家人们马上就能选菜啦！' : '菜谱还没有录入菜品，快喊罗大厨上传几道拿手好菜吧～'}}
     </view>
     <view wx:if="{{isChef}}" class="empty-actions">
       <button class="btn-primary" bindtap="goAddDish">👨‍🍳 上传第一道拿手菜</button>
@@ -88,7 +98,7 @@
       >
         <view class="dish-img-wrap" data-id="{{item.id}}" bindtap="openDetail">
           <image class="dish-img" src="{{item.displayImage}}" mode="aspectFill" lazy-load />
-          <view wx:if="{{!item.available}}" class="soldout-mask">今日售罄</view>
+          <view wx:if="{{!item.available}}" class="soldout-mask">今日暂歇</view>
           <view wx:elif="{{item.spiceLevel !== '不辣'}}" class="spice-tag">🌶️{{item.spiceLevel}}</view>
         </view>
 
@@ -110,7 +120,7 @@
               <text wx:if="{{item.cartQty > 0}}" class="step-num">{{item.cartQty}}</text>
               <view class="step-plus" data-id="{{item.id}}" bindtap="incDish">+</view>
             </view>
-            <text wx:else class="sold-text">暂不可点</text>
+            <text wx:else class="sold-text">缺食材暂歇</text>
           </view>
         </view>
       </view>
@@ -132,7 +142,7 @@
           <view class="cart-fun-text">{{cartFunSummary}}</view>
         </view>
       </view>
-      <view class="cart-go-btn" bindtap="openCart">去下单</view>
+      <view class="cart-go-btn" bindtap="openCart">选好了</view>
     </view>
   </view>
 
@@ -140,7 +150,7 @@
   <view wx:if="{{cartOpen}}" class="modal-mask" bindtap="closeCart">
     <view class="modal-sheet" catchtap="noop">
       <view class="modal-header">
-        <text class="modal-title">🧺 确认本顿点单（{{cartCount}} 道）</text>
+        <text class="modal-title">🧺 确认本顿菜单（{{cartCount}} 道）</text>
         <view class="modal-header-right">
           <text class="clear-link" bindtap="clearCart">清空</text>
           <view class="modal-close" bindtap="closeCart">✕</view>
@@ -162,7 +172,7 @@
         </view>
 
         <view class="pledge-box">
-          <view class="pledge-label">💝 本单暖心约定（应付给罗大厨）</view>
+          <view class="pledge-label">💝 本顿暖心家庭约定（无真实支付）</view>
           <view class="pledge-val">{{cartFunSummary}}</view>
         </view>
 
@@ -222,13 +232,13 @@
 
         <view class="sync-row" bindtap="toggleSyncGrocery">
           <text class="sync-check">{{syncGrocery ? '☑' : '☐'}}</text>
-          <text class="sync-text">自动将所点菜品的食材同步到「买菜清单」</text>
+          <text class="sync-text">自动将所选菜品的食材同步到「买菜备忘」</text>
         </view>
       </scroll-view>
 
       <view class="sheet-footer">
         <button class="btn-primary" loading="{{submittingOrder}}" disabled="{{submittingOrder}}" bindtap="submitOrder">
-          提交点单，通知罗大厨！
+          发送今日菜单，通知罗大厨！
         </button>
       </view>
     </view>
@@ -260,9 +270,9 @@
           </view>
         </view>
         <button wx:if="{{detailDish.available}}" class="btn-primary mt-20" bindtap="addDetailToCart">
-          加入今日点餐车（{{detailDish.funPrice}}）
+          加入今日菜单（{{detailDish.funPrice}}）
         </button>
-        <view wx:else class="sold-banner">这道菜今日暂不供应（大厨已标记售罄）</view>
+        <view wx:else class="sold-banner">这道菜今日暂歇（大厨暂未备齐食材）</view>
       </view>
     </view>
   </view>
@@ -305,7 +315,7 @@
             {{pickedDishes.length > 0 ? '换一组' : '开始抽菜'}}
           </button>
           <button wx:if="{{pickedDishes.length > 0}}" class="btn-primary flex-1" bindtap="addPickedToCart">
-            {{pickedDishes.length > 1 ? '整桌加购' : '就吃这道！'}}
+            {{pickedDishes.length > 1 ? '整桌加入菜单' : '就吃这道！'}}
           </button>
         </view>
       </view>

@@ -198,7 +198,15 @@
 
 .footer-note {
   text-align: center;
-  margin-top: 40rpx;
+  margin-top: 36rpx;
   font-size: 22rpx;
   color: #9A806D;
+}
+
+.privacy-link {
+  text-align: center;
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #D95B38;
+  text-decoration: underline;
 }

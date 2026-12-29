@@ -10,6 +10,7 @@ const app = getApp();
 
 Page({
   data: {
+    loggedIn: false,
     isChef: false,
     filter: 'active',
     activeCount: 0,
@@ -26,9 +27,14 @@ Page({
   pollTimer: null,
 
   async onShow() {
-    const ok = await app.ensureAuthenticated();
-    if (!ok) return;
-    await this.loadOrders();
+    const loggedIn = await app.tryRestoreSession();
+    this.setData({ loggedIn });
+    if (!loggedIn) {
+      this.stopPolling();
+      this.setData({ isChef: false, activeCount: 0, filteredOrders: [] });
+      return;
+    }
+    this.syncView();
     this.startPolling();
   },
 
@@ -40,9 +46,14 @@ Page({
     this.stopPolling();
   },
 
+  goLogin() {
+    app.goLogin();
+  },
+
   startPolling() {
     this.stopPolling();
     this.pollTimer = setInterval(() => {
+      if (!this.data.loggedIn) return;
       app.refreshBootstrap().then(() => this.syncView()).catch(() => {});
     }, 12000);
   },
@@ -55,12 +66,14 @@ Page({
   },
 
   async loadOrders() {
-    try {
-      await app.refreshBootstrap();
-      this.syncView();
-    } catch (err) {
-      wx.showToast({ title: (err && err.message) || '刷新失败', icon: 'none' });
+    const loggedIn = await app.tryRestoreSession();
+    this.setData({ loggedIn });
+    if (!loggedIn) {
+      this.stopPolling();
+      this.setData({ isChef: false, activeCount: 0, filteredOrders: [] });
+      return;
     }
+    this.syncView();
   },
 
   async onPullDownRefresh() {
@@ -132,7 +145,7 @@ Page({
       await app.refreshBootstrap();
       this.syncView();
       const tips = {
-        prepping: '已接单，开始备菜啦 🔪',
+        prepping: '收到，开始备菜啦 🔪',
         cooking: '起锅烧油，满屋飘香中 🔥',
         ready: '已通知全家人开饭啦 🍚',
       };
@@ -148,7 +161,7 @@ Page({
       await api.updateOrderStatus(id, 'cancelled');
       await app.refreshBootstrap();
       this.syncView();
-      wx.showToast({ title: '已取消点单', icon: 'none' });
+      wx.showToast({ title: '已取消本顿菜单', icon: 'none' });
     } catch (err) {
       wx.showToast({ title: (err && err.message) || '取消失败', icon: 'none' });
     }

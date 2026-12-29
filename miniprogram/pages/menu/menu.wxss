@@ -128,6 +128,30 @@
   padding: 4rpx 14rpx;
 }
 
+.guest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 14rpx 24rpx;
+  background-color: #FEF0DC;
+  border-bottom: 2rpx solid #F0D3A8;
+  flex-shrink: 0;
+}
+
+.guest-text {
+  font-size: 21rpx;
+  color: #8A4B08;
+  flex: 1;
+}
+
+.guest-cta {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #D95B38;
+  flex-shrink: 0;
+}
+
 .search-wrap {
   padding: 14rpx 24rpx 16rpx;
   background-color: #FFF9F0;

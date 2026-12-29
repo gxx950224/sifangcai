@@ -87,40 +87,72 @@ function request(path, method = 'GET', data) {
   });
 }
 
-function chooseAndUploadDishImage() {
+function ensurePrivacyAuthorized() {
   return new Promise((resolve, reject) => {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['compressed'],
-      success(pickRes) {
-        const tempPath = pickRes.tempFiles && pickRes.tempFiles[0] && pickRes.tempFiles[0].tempFilePath;
-        if (!tempPath) {
-          reject(new Error('未选择图片'));
+    if (typeof wx.getPrivacySetting !== 'function') {
+      resolve(true);
+      return;
+    }
+    wx.getPrivacySetting({
+      success(res) {
+        if (!res.needAuthorization) {
+          resolve(true);
           return;
         }
-        wx.compressImage({
-          src: tempPath,
-          quality: 65,
-          compressedWidth: 640,
-          success(compRes) {
-            uploadLocalFileAsBase64(compRes.tempFilePath || tempPath, resolve, reject);
-          },
-          fail() {
-            uploadLocalFileAsBase64(tempPath, resolve, reject);
-          },
-        });
-      },
-      fail(err) {
-        if (err && err.errMsg && err.errMsg.includes('cancel')) {
-          resolve(null);
+        if (typeof wx.requirePrivacyAuthorize === 'function') {
+          wx.requirePrivacyAuthorize({
+            success: () => resolve(true),
+            fail: () => reject(new Error('请先同意小程序隐私保护指引后再上传照片')),
+          });
         } else {
-          reject(new Error('选择图片失败，请确认已在小程序隐私指引中允许相册权限'));
+          resolve(true);
         }
       },
+      fail: () => resolve(true),
     });
   });
+}
+
+function chooseAndUploadDishImage() {
+  return ensurePrivacyAuthorized().then(
+    () =>
+      new Promise((resolve, reject) => {
+        wx.chooseMedia({
+          count: 1,
+          mediaType: ['image'],
+          sourceType: ['album', 'camera'],
+          sizeType: ['compressed'],
+          success(pickRes) {
+            const tempPath =
+              pickRes.tempFiles &&
+              pickRes.tempFiles[0] &&
+              pickRes.tempFiles[0].tempFilePath;
+            if (!tempPath) {
+              reject(new Error('未选择图片'));
+              return;
+            }
+            wx.compressImage({
+              src: tempPath,
+              quality: 65,
+              compressedWidth: 640,
+              success(compRes) {
+                uploadLocalFileAsBase64(compRes.tempFilePath || tempPath, resolve, reject);
+              },
+              fail() {
+                uploadLocalFileAsBase64(tempPath, resolve, reject);
+              },
+            });
+          },
+          fail(err) {
+            if (err && err.errMsg && err.errMsg.includes('cancel')) {
+              resolve(null);
+            } else {
+              reject(new Error('选择图片失败，请在小程序隐私指引中允许相册权限'));
+            }
+          },
+        });
+      }),
+  );
 }
 
 function uploadLocalFileAsBase64(filePath, resolve, reject) {
@@ -218,7 +250,7 @@ const ILLUSTRATION_PRESETS = [
   { label: '桂花圆子 / 甜饮', value: '/images/dish-sweet.webp', preview: '/assets/images/dish-sweet.jpg' },
 ];
 const ORDER_STATUS_META = {
-  pending: { label: '待接单', color: '#B86814', bg: '#FEF0DC', step: 1 },
+  pending: { label: '待确认', color: '#B86814', bg: '#FEF0DC', step: 1 },
   prepping: { label: '备菜中', color: '#2D6EA3', bg: '#E5F2FC', step: 2 },
   cooking: { label: '火热炒制中', color: '#C84A27', bg: '#FDE9E2', step: 3 },
   ready: { label: '开饭啦！', color: '#2E7437', bg: '#E4F5E6', step: 4 },
@@ -273,6 +305,79 @@ function aggregateFunPrices(items) {
     .join(' + ');
 }
 
+const PREVIEW_SAMPLE_DISHES = [
+  {
+    id: 'preview-1',
+    name: '秘制慢炖红烧肉',
+    category: '拿手硬菜',
+    description: '冰糖炒出琥珀焦糖色，小火慢焖一小时，肥而不腻入口即化。',
+    imageUrl: '/images/dish-meat.webp',
+    funPrice: '🧹 负责洗碗',
+    cookTimeMinutes: 60,
+    spiceLevel: '不辣',
+    tags: ['招牌', '下饭'],
+    ingredients: [
+      { name: '带皮五花肉', amount: '500g' },
+      { name: '冰糖', amount: '30g' },
+      { name: '小葱', amount: '1把' },
+    ],
+    available: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'preview-2',
+    name: '家常番茄炒蛋',
+    category: '素菜',
+    description: '沙瓤西红柿炒出浓郁茄汁，裹满嫩滑炒蛋，拌米饭绝配。',
+    imageUrl: '/images/dish-veggie.webp',
+    funPrice: '❤️ 1 颗爱心',
+    cookTimeMinutes: 12,
+    spiceLevel: '不辣',
+    tags: ['快手', '孩子爱吃'],
+    ingredients: [
+      { name: '西红柿', amount: '3个' },
+      { name: '鸡蛋', amount: '4个' },
+    ],
+    available: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'preview-3',
+    name: '甜玉米胡萝卜排骨汤',
+    category: '汤羹',
+    description: '砂锅慢煲，清甜不油腻，喝上一碗浑身暖呼呼。',
+    imageUrl: '/images/dish-soup.webp',
+    funPrice: '💆 捏肩 5 分钟',
+    cookTimeMinutes: 50,
+    spiceLevel: '不辣',
+    tags: ['清淡养胃', '暖胃'],
+    ingredients: [
+      { name: '猪肋排', amount: '400g' },
+      { name: '甜玉米', amount: '1根' },
+      { name: '胡萝卜', amount: '1根' },
+    ],
+    available: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'preview-4',
+    name: '桂花酒酿小圆子',
+    category: '甜品饮品',
+    description: '糯叽叽小圆子配甜酒酿与干桂花，饭后暖心小甜品。',
+    imageUrl: '/images/dish-sweet.webp',
+    funPrice: '💬 夸大厨一句',
+    cookTimeMinutes: 15,
+    spiceLevel: '不辣',
+    tags: ['暖胃', '解馋'],
+    ingredients: [
+      { name: '糯米小圆子', amount: '150g' },
+      { name: '甜酒酿', amount: '3勺' },
+    ],
+    available: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+];
+
 module.exports = {
   api,
   getToken,
@@ -281,6 +386,7 @@ module.exports = {
   isPlaceholderBase,
   resolveImageUrl,
   chooseAndUploadDishImage,
+  PREVIEW_SAMPLE_DISHES,
   DISH_CATEGORIES,
   CATEGORY_ICONS,
   SPICE_LEVELS,

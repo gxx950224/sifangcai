@@ -147,3 +147,55 @@ view, text, scroll-view, input, textarea, button, image {
   font-size: 28rpx;
   font-weight: 700;
 }
+
+.guest-card {
+  padding: 52rpx 36rpx;
+  text-align: center;
+  margin-top: 12rpx;
+}
+
+.guest-emoji {
+  font-size: 76rpx;
+}
+
+.guest-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #3A271B;
+  margin-top: 18rpx;
+}
+
+.guest-desc {
+  font-size: 24rpx;
+  color: #7D6352;
+  line-height: 1.65;
+  margin-top: 12rpx;
+}
+
+.guest-btn {
+  margin-top: 32rpx;
+}
+
+.compliance-card {
+  padding: 24rpx 28rpx;
+  margin-top: 24rpx;
+  text-align: center;
+}
+
+.compliance-link {
+  display: inline-block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #D95B38;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background-color: #FEF0DC;
+  margin-bottom: 12rpx;
+}
+
+.compliance-note {
+  font-size: 21rpx;
+  color: #8E7360;
+  line-height: 1.6;
+}
+

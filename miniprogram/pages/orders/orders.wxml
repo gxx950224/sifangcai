@@ -1,114 +1,123 @@
 <view class="page-pad">
   <view class="header-row">
     <view>
-      <view class="page-h1">👨‍🍳 后厨接单看板</view>
-      <view class="page-sub">{{isChef ? '点单自动刷新，接单、备菜、通知开饭一键搞定' : '实时查看做菜进度，开饭后记得给大厨送小红花哦'}}</view>
+      <view class="page-h1">👨‍🍳 后厨进度看板</view>
+      <view class="page-sub">{{isChef ? '今日家庭菜单自动刷新，备菜、炒制、喊开饭一键搞定' : '实时查看家常菜制作进度，开饭后记得给大厨送小红花哦'}}</view>
     </view>
-    <view class="btn-grocery-link" bindtap="goGrocery">🛒 买菜清单</view>
+    <view class="btn-grocery-link" bindtap="goGrocery">🛒 买菜备忘</view>
   </view>
 
-  <view class="seg">
-    <view class="seg-item {{filter === 'active' ? 'seg-active' : ''}}" data-f="active" bindtap="setFilter">
-      进行中 ({{activeCount}})
-    </view>
-    <view class="seg-item {{filter === 'done' ? 'seg-active' : ''}}" data-f="done" bindtap="setFilter">
-      已完成
-    </view>
-    <view class="seg-item {{filter === 'all' ? 'seg-active' : ''}}" data-f="all" bindtap="setFilter">
-      全部记录
-    </view>
+  <view wx:if="{{!loggedIn}}" class="card guest-card">
+    <view class="guest-emoji">👨‍🍳</view>
+    <view class="guest-title">登录后查看家庭后厨实时进度</view>
+    <view class="guest-desc">家人选好今天想吃的菜后，这里会实时同步备菜、炒制和开饭提醒，饭后还能给大厨送上小红花～</view>
+    <button class="btn-primary guest-btn" bindtap="goLogin">登录 / 注册家人账号</button>
   </view>
 
-  <view wx:if="{{filteredOrders.length === 0}}" class="card empty-card">
-    <view class="empty-emoji">🍽️</view>
-    <view class="empty-t">{{filter === 'active' ? '后厨暂时空闲中' : '还没有历史点单记录'}}</view>
-    <view class="empty-s">去「点餐」页挑几道爱吃的菜提交点单吧～</view>
-  </view>
+  <block wx:else>
+    <view class="seg">
+      <view class="seg-item {{filter === 'active' ? 'seg-active' : ''}}" data-f="active" bindtap="setFilter">
+        进行中 ({{activeCount}})
+      </view>
+      <view class="seg-item {{filter === 'done' ? 'seg-active' : ''}}" data-f="done" bindtap="setFilter">
+        已完成
+      </view>
+      <view class="seg-item {{filter === 'all' ? 'seg-active' : ''}}" data-f="all" bindtap="setFilter">
+        全部记录
+      </view>
+    </view>
 
-  <view wx:for="{{filteredOrders}}" wx:key="id" class="card order-card">
-    <view class="order-top">
-      <view class="diner-row">
-        <view class="diner-avatar">{{item.orderedByAvatar}}</view>
-        <view>
-          <view class="diner-title">{{item.orderedByName}} 点了 {{item.mealPeriod}}</view>
-          <view class="diner-time">{{item.mealDate}} · {{item.clockText}}</view>
+    <view wx:if="{{filteredOrders.length === 0}}" class="card empty-card">
+      <view class="empty-emoji">🍽️</view>
+      <view class="empty-t">{{filter === 'active' ? '后厨暂时空闲中' : '还没有历史做菜记录'}}</view>
+      <view class="empty-s">去「家常菜谱」挑几道想吃的菜发给大厨吧～</view>
+    </view>
+
+    <view wx:for="{{filteredOrders}}" wx:key="id" class="card order-card">
+      <view class="order-top">
+        <view class="diner-row">
+          <view class="diner-avatar">{{item.orderedByAvatar}}</view>
+          <view>
+            <view class="diner-title">{{item.orderedByName}} 选了 {{item.mealPeriod}}</view>
+            <view class="diner-time">{{item.mealDate}} · {{item.clockText}}</view>
+          </view>
+        </view>
+        <view class="status-pill" style="color: {{item.statusColor}}; background-color: {{item.statusBg}};">
+          {{item.statusLabel}}
         </view>
       </view>
-      <view class="status-pill" style="color: {{item.statusColor}}; background-color: {{item.statusBg}};">
-        {{item.statusLabel}}
-      </view>
-    </view>
 
-    <!-- 4-step progress -->
-    <view wx:if="{{item.status !== 'cancelled'}}" class="steps-row">
-      <view class="step-col">
-        <view class="step-bar {{item.step >= 1 ? 'bar-on' : ''}}"></view>
-        <text class="step-lbl {{item.step >= 1 ? 'lbl-on' : ''}}">待接单</text>
-      </view>
-      <view class="step-col">
-        <view class="step-bar {{item.step >= 2 ? 'bar-on' : ''}}"></view>
-        <text class="step-lbl {{item.step >= 2 ? 'lbl-on' : ''}}">备菜</text>
-      </view>
-      <view class="step-col">
-        <view class="step-bar {{item.step >= 3 ? 'bar-on' : ''}}"></view>
-        <text class="step-lbl {{item.step >= 3 ? 'lbl-on' : ''}}">炒制</text>
-      </view>
-      <view class="step-col">
-        <view class="step-bar {{item.step >= 4 ? 'bar-on' : ''}}"></view>
-        <text class="step-lbl {{item.step >= 4 ? 'lbl-on' : ''}}">开饭啦</text>
-      </view>
-    </view>
-
-    <!-- Taste profile alert -->
-    <view class="taste-alert {{item.hasTasteAlert ? 'taste-alert-hot' : ''}}">
-      <view class="taste-h">⚠️ 食客口味档案：辣度「{{item.tasteSpice}}」</view>
-      <view class="taste-tags">
-        <text wx:for="{{item.tasteDislikes}}" wx:for-item="dk" wx:key="*this" class="t-chip">忌口：{{dk}}</text>
-        <text wx:if="{{item.tasteAllergies}}" class="t-chip-danger">过敏警示：{{item.tasteAllergies}}</text>
-        <text wx:if="{{!item.hasTasteAlert}}" class="t-chip-muted">无特殊忌口</text>
-      </view>
-    </view>
-
-    <!-- Dish items -->
-    <view class="dish-list">
-      <view wx:for="{{item.displayItems}}" wx:for-item="di" wx:key="dishId" class="dish-row">
-        <image class="dish-thumb" src="{{di.displayImage}}" mode="aspectFill" />
-        <view class="dish-mid">
-          <view class="dish-n">{{di.name}}</view>
-          <view class="dish-p">{{di.funPrice}}</view>
+      <!-- 4-step progress -->
+      <view wx:if="{{item.status !== 'cancelled'}}" class="steps-row">
+        <view class="step-col">
+          <view class="step-bar {{item.step >= 1 ? 'bar-on' : ''}}"></view>
+          <text class="step-lbl {{item.step >= 1 ? 'lbl-on' : ''}}">待确认</text>
         </view>
-        <text class="dish-q">×{{di.quantity}}</text>
+        <view class="step-col">
+          <view class="step-bar {{item.step >= 2 ? 'bar-on' : ''}}"></view>
+          <text class="step-lbl {{item.step >= 2 ? 'lbl-on' : ''}}">备菜</text>
+        </view>
+        <view class="step-col">
+          <view class="step-bar {{item.step >= 3 ? 'bar-on' : ''}}"></view>
+          <text class="step-lbl {{item.step >= 3 ? 'lbl-on' : ''}}">炒制</text>
+        </view>
+        <view class="step-col">
+          <view class="step-bar {{item.step >= 4 ? 'bar-on' : ''}}"></view>
+          <text class="step-lbl {{item.step >= 4 ? 'lbl-on' : ''}}">开饭啦</text>
+        </view>
+      </view>
+
+      <!-- Taste profile alert -->
+      <view class="taste-alert {{item.hasTasteAlert ? 'taste-alert-hot' : ''}}">
+        <view class="taste-h">⚠️ 家人口味档案：辣度「{{item.tasteSpice}}」</view>
+        <view class="taste-tags">
+          <text wx:for="{{item.tasteDislikes}}" wx:for-item="dk" wx:key="*this" class="t-chip">忌口：{{dk}}</text>
+          <text wx:if="{{item.tasteAllergies}}" class="t-chip-danger">过敏警示：{{item.tasteAllergies}}</text>
+          <text wx:if="{{!item.hasTasteAlert}}" class="t-chip-muted">无特殊忌口</text>
+        </view>
+      </view>
+
+      <!-- Dish items -->
+      <view class="dish-list">
+        <view wx:for="{{item.displayItems}}" wx:for-item="di" wx:key="dishId" class="dish-row">
+          <image class="dish-thumb" src="{{di.displayImage}}" mode="aspectFill" />
+          <view class="dish-mid">
+            <view class="dish-n">{{di.name}}</view>
+            <view class="dish-p">{{di.funPrice}}</view>
+          </view>
+          <text class="dish-q">×{{di.quantity}}</text>
+        </view>
+      </view>
+
+      <!-- Fun price & note -->
+      <view class="pledge-note">
+        <view class="pledge-t">💝 家庭暖心约定：{{item.funPriceSummary}}</view>
+        <view wx:if="{{item.note}}" class="note-t">📝 备注：{{item.note}}</view>
+      </view>
+
+      <!-- Action buttons -->
+      <view class="act-row">
+        <button wx:if="{{isChef && item.status === 'pending'}}" class="act-btn act-blue" data-id="{{item.id}}" data-next="prepping" bindtap="advanceStatus">
+          👨‍🍳 收到 · 开始备菜
+        </button>
+        <button wx:if="{{isChef && item.status === 'prepping'}}" class="act-btn act-red" data-id="{{item.id}}" data-next="cooking" bindtap="advanceStatus">
+          🔥 起锅烧油 · 制作中
+        </button>
+        <button wx:if="{{isChef && item.status === 'cooking'}}" class="act-btn act-green" data-id="{{item.id}}" data-next="ready" bindtap="advanceStatus">
+          🍚 出锅上桌 · 通知开饭！
+        </button>
+        <button wx:if="{{item.isOwner && item.status === 'pending'}}" class="act-btn-cancel" data-id="{{item.id}}" bindtap="cancelOrder">
+          取消本顿
+        </button>
+        <button wx:if="{{item.isOwner && item.status === 'ready' && !item.reviewed}}" class="act-btn act-flower" data-id="{{item.id}}" bindtap="openReview">
+          🌺 吃饱啦 · 给大厨送小红花
+        </button>
+        <view wx:if="{{item.reviewed}}" class="reviewed-banner">
+          ✓ 已光盘并给大厨送上小红花 🌺
+        </view>
       </view>
     </view>
-
-    <!-- Fun price & note -->
-    <view class="pledge-note">
-      <view class="pledge-t">💝 暖心约定：{{item.funPriceSummary}}</view>
-      <view wx:if="{{item.note}}" class="note-t">📝 备注：{{item.note}}</view>
-    </view>
-
-    <!-- Action buttons -->
-    <view class="act-row">
-      <button wx:if="{{isChef && item.status === 'pending'}}" class="act-btn act-blue" data-id="{{item.id}}" data-next="prepping" bindtap="advanceStatus">
-        👨‍🍳 接单 · 开始备菜
-      </button>
-      <button wx:if="{{isChef && item.status === 'prepping'}}" class="act-btn act-red" data-id="{{item.id}}" data-next="cooking" bindtap="advanceStatus">
-        🔥 起锅烧油 · 制作中
-      </button>
-      <button wx:if="{{isChef && item.status === 'cooking'}}" class="act-btn act-green" data-id="{{item.id}}" data-next="ready" bindtap="advanceStatus">
-        🍚 出锅上桌 · 通知开饭！
-      </button>
-      <button wx:if="{{item.isOwner && item.status === 'pending'}}" class="act-btn-cancel" data-id="{{item.id}}" bindtap="cancelOrder">
-        取消点单
-      </button>
-      <button wx:if="{{item.isOwner && item.status === 'ready' && !item.reviewed}}" class="act-btn act-flower" data-id="{{item.id}}" bindtap="openReview">
-        🌺 吃饱啦 · 给大厨送小红花
-      </button>
-      <view wx:if="{{item.reviewed}}" class="reviewed-banner">
-        ✓ 已光盘并给大厨送上小红花 🌺
-      </view>
-    </view>
-  </view>
+  </block>
 
   <!-- Review Modal -->
   <view wx:if="{{reviewOrder}}" class="modal-mask" bindtap="closeReview">

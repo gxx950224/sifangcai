@@ -102,6 +102,9 @@
       {{mode === 'login' ? '进入小罗私房菜' : '注册并入座'}}
     </button>
 
-    <view class="footer-note">暖胃又暖心 · 一家人围坐吃饭就是最好的时光</view>
+    <view class="footer-note">
+      家庭自用菜谱记录与点菜备忘工具 · 无商业交易与收费
+    </view>
+    <view class="privacy-link" bindtap="openPrivacy">查看《小程序隐私保护指引》</view>
   </view>
 </view>

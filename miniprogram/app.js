@@ -9,42 +9,48 @@ App({
     orders: [],
     groceryItems: [],
     reviews: [],
-    cart: [], // [{ dish, quantity }]
+    cart: [],
     editingDish: null,
     lastSyncAt: 0,
   },
 
   onLaunch() {
     if (getToken()) {
-      this.refreshBootstrap().catch(() => {});
+      this.tryRestoreSession().catch(() => {});
     }
   },
 
-  async ensureAuthenticated() {
+  /**
+   * Non-blocking session restore so guests & reviewers can browse the kitchen
+   * menu freely without hitting a forced login wall on launch.
+   */
+  async tryRestoreSession() {
     const token = getToken();
     if (!token) {
-      wx.reLaunch({ url: '/pages/auth/auth' });
+      this.globalData.member = null;
       return false;
     }
-    if (!this.globalData.member) {
-      try {
+    try {
+      if (!this.globalData.member) {
         const res = await api.me();
         if (!res.member) {
-          clearToken();
-          wx.reLaunch({ url: '/pages/auth/auth' });
+          this.resetState();
           return false;
         }
         this.globalData.member = res.member;
-      } catch (err) {
-        if (err && err.statusCode === 401) {
-          clearToken();
-          wx.reLaunch({ url: '/pages/auth/auth' });
-          return false;
-        }
-        throw err;
       }
+      await this.refreshBootstrap();
+      return true;
+    } catch (err) {
+      if (err && err.statusCode === 401) {
+        this.resetState();
+      }
+      return false;
     }
-    return true;
+  },
+
+  goLogin() {
+    wx.navigateTo({ url: '/pages/auth/auth' });
   },
 
   async refreshBootstrap() {
@@ -62,16 +68,8 @@ App({
         (m) => m.uid === this.globalData.member.uid,
       );
       if (updated) this.globalData.member = updated;
-    } else if (getToken()) {
-      try {
-        const meRes = await api.me();
-        this.globalData.member = meRes.member || null;
-      } catch {
-        // ignore
-      }
     }
 
-    // Sync live tab badges for active orders & pending groceries
     const activeOrders = this.globalData.orders.filter((o) =>
       ['pending', 'prepping', 'cooking', 'ready'].includes(o.status),
     ).length;
@@ -80,13 +78,19 @@ App({
     ).length;
 
     if (activeOrders > 0) {
-      wx.setTabBarBadge({ index: 1, text: String(activeOrders > 99 ? '99+' : activeOrders) }).catch(() => {});
+      wx.setTabBarBadge({
+        index: 1,
+        text: String(activeOrders > 99 ? '99+' : activeOrders),
+      }).catch(() => {});
     } else {
       wx.removeTabBarBadge({ index: 1 }).catch(() => {});
     }
 
     if (pendingGroceries > 0) {
-      wx.setTabBarBadge({ index: 2, text: String(pendingGroceries > 99 ? '99+' : pendingGroceries) }).catch(() => {});
+      wx.setTabBarBadge({
+        index: 2,
+        text: String(pendingGroceries > 99 ? '99+' : pendingGroceries),
+      }).catch(() => {});
     } else {
       wx.removeTabBarBadge({ index: 2 }).catch(() => {});
     }

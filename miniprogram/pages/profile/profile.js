@@ -10,6 +10,7 @@ const app = getApp();
 
 Page({
   data: {
+    loggedIn: false,
     member: {},
     isChef: false,
     dishes: [],
@@ -31,20 +32,36 @@ Page({
   },
 
   async onShow() {
-    const ok = await app.ensureAuthenticated();
-    if (!ok) return;
-    try {
-      await app.refreshBootstrap();
-    } catch {
-      // keep cache
+    await this.loadProfile();
+  },
+
+  goLogin() {
+    app.goLogin();
+  },
+
+  openPrivacy() {
+    if (typeof wx.openPrivacyContract === 'function') {
+      wx.openPrivacyContract({
+        fail: () => wx.showToast({ title: '请在微信最新版中查看隐私指引', icon: 'none' }),
+      });
+    } else {
+      wx.showToast({ title: '本小程序仅用于家庭内部菜谱备忘', icon: 'none' });
+    }
+  },
+
+  async loadProfile() {
+    const loggedIn = await app.tryRestoreSession();
+    this.setData({ loggedIn });
+    if (!loggedIn) {
+      this.setData({ member: {}, isChef: false, dishes: [], familyList: [] });
+      return;
     }
     this.syncView(true);
   },
 
   async onPullDownRefresh() {
     try {
-      await app.refreshBootstrap();
-      this.syncView(true);
+      await this.loadProfile();
     } finally {
       wx.stopPullDownRefresh();
     }
@@ -140,7 +157,7 @@ Page({
       });
       await app.refreshBootstrap();
       this.syncView(false);
-      wx.showToast({ title: '小馆设置已更新 ✨', icon: 'none' });
+      wx.showToast({ title: '厨房设置已更新 ✨', icon: 'none' });
     } catch (err) {
       wx.showToast({ title: (err && err.message) || '保存失败', icon: 'none' });
     } finally {
@@ -191,7 +208,7 @@ Page({
       await api.updateDish(dish.id, { available: !dish.available });
       await app.refreshBootstrap();
       this.syncView(false);
-      wx.showToast({ title: dish.available ? '已标记售罄' : '已恢复可点', icon: 'none' });
+      wx.showToast({ title: dish.available ? '已标记今日暂歇' : '已恢复今日可做', icon: 'none' });
     } catch (err) {
       wx.showToast({ title: (err && err.message) || '更新失败', icon: 'none' });
     }
@@ -226,7 +243,7 @@ Page({
       await app.refreshBootstrap();
       this.syncView(false);
       wx.showToast({
-        title: nextRole === 'chef' ? '已设为大厨 👨‍🍳' : '已调整为食客',
+        title: nextRole === 'chef' ? '已设为大厨 👨‍🍳' : '已调整为家庭成员',
         icon: 'none',
       });
     } catch (err) {
@@ -264,6 +281,13 @@ Page({
       // ignore
     }
     app.resetState();
-    wx.reLaunch({ url: '/pages/auth/auth' });
+    this.setData({
+      loggedIn: false,
+      member: {},
+      isChef: false,
+      dishes: [],
+      familyList: [],
+    });
+    wx.showToast({ title: '已退出家人账号', icon: 'none' });
   },
 });

@@ -23,19 +23,19 @@
     "list": [
       {
         "pagePath": "pages/menu/menu",
-        "text": "点餐",
+        "text": "家常菜谱",
         "iconPath": "assets/tabs/menu.png",
         "selectedIconPath": "assets/tabs/menu-active.png"
       },
       {
         "pagePath": "pages/orders/orders",
-        "text": "后厨",
+        "text": "后厨看板",
         "iconPath": "assets/tabs/orders.png",
         "selectedIconPath": "assets/tabs/orders-active.png"
       },
       {
         "pagePath": "pages/grocery/grocery",
-        "text": "买菜",
+        "text": "买菜备忘",
         "iconPath": "assets/tabs/grocery.png",
         "selectedIconPath": "assets/tabs/grocery-active.png"
       },
@@ -47,12 +47,13 @@
       },
       {
         "pagePath": "pages/profile/profile",
-        "text": "大厨/我",
+        "text": "我的",
         "iconPath": "assets/tabs/profile.png",
         "selectedIconPath": "assets/tabs/profile-active.png"
       }
     ]
   },
+  "__usePrivacyCheck__": true,
   "style": "v2",
   "sitemapLocation": "sitemap.json"
 }
