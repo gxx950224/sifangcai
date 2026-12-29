@@ -1,0 +1,149 @@
+page {
+  background-color: #FFF9F0;
+  color: #3A271B;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+view, text, scroll-view, input, textarea, button, image {
+  box-sizing: border-box;
+}
+
+.card {
+  background-color: #FFFDF9;
+  border: 2rpx solid #EBDAC6;
+  border-radius: 28rpx;
+  box-shadow: 0 6rpx 20rpx rgba(99, 62, 34, 0.06);
+}
+
+.btn-primary {
+  background-color: #D95B38;
+  color: #FFFFFF;
+  border-radius: 28rpx;
+  font-weight: 700;
+  font-size: 28rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border: none;
+  padding: 0 32rpx;
+}
+
+.btn-primary::after,
+.btn-secondary::after,
+.btn-ghost::after {
+  border: none;
+}
+
+.btn-secondary {
+  background-color: #FEF0DC;
+  color: #A45609;
+  border: 2rpx solid #E8C18B;
+  border-radius: 28rpx;
+  font-weight: 700;
+  font-size: 26rpx;
+  height: 76rpx;
+  line-height: 72rpx;
+  text-align: center;
+  padding: 0 28rpx;
+}
+
+.btn-ghost {
+  background-color: #F3E9DC;
+  color: #6B5140;
+  border-radius: 24rpx;
+  font-weight: 600;
+  font-size: 26rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  text-align: center;
+  padding: 0 24rpx;
+}
+
+.pill {
+  display: inline-block;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+}
+
+.pill-fun {
+  background-color: #FEF0DC;
+  color: #A45609;
+  font-weight: 700;
+}
+
+.pill-green {
+  background-color: #E4F5E6;
+  color: #2E7437;
+  font-weight: 600;
+}
+
+.pill-red {
+  background-color: #FDEAE2;
+  color: #B83E1D;
+  font-weight: 600;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3A271B;
+}
+
+.muted {
+  color: #8E7360;
+}
+
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(34, 20, 10, 0.48);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.modal-sheet {
+  background-color: #FFF9F0;
+  border-top-left-radius: 40rpx;
+  border-top-right-radius: 40rpx;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 32rpx;
+  background-color: #FFFDF9;
+  border-bottom: 2rpx solid #EFE2D2;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3A271B;
+}
+
+.modal-close {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 999rpx;
+  background-color: #F3E9DC;
+  color: #6B5140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+}

@@ -1,0 +1,107 @@
+<view class="auth-page">
+  <view class="hero">
+    <image class="hero-img" src="/assets/images/kitchen-banner.jpg" mode="aspectFill" />
+    <view class="hero-mask"></view>
+    <view class="hero-content">
+      <view>
+        <view class="hero-badge">👨‍🍳 家庭专属点餐小馆</view>
+        <view class="hero-title">小罗私房菜</view>
+      </view>
+      <text class="hero-emoji">🥘</text>
+    </view>
+  </view>
+
+  <view class="body">
+    <view wx:if="{{needDomainConfig}}" class="warn-box">
+      ⚠️ 请先在 miniprogram/config.js 中把 API_BASE 改成你已部署的阿里云 HTTPS 域名后再登录。
+    </view>
+
+    <view class="intro">
+      用家人自定义的账号密码直接登录点菜、看后厨进度与同步买菜清单。
+      <text class="intro-accent">首位注册成员将自动成为本店大厨。</text>
+    </view>
+
+    <view class="seg">
+      <view class="seg-item {{mode === 'login' ? 'seg-active' : ''}}" data-mode="login" bindtap="switchMode">
+        家人登录
+      </view>
+      <view class="seg-item {{mode === 'register' ? 'seg-active' : ''}}" data-mode="register" bindtap="switchMode">
+        注册新成员
+      </view>
+    </view>
+
+    <view class="form-group">
+      <text class="label">自定义账号（如 xiaoluo、妈妈、老爸）</text>
+      <input
+        class="input"
+        value="{{username}}"
+        placeholder="请输入自定义账号名"
+        maxlength="32"
+        bindinput="onUsernameInput"
+      />
+    </view>
+
+    <view class="form-group">
+      <text class="label">登录密码（至少 6 位）</text>
+      <input
+        class="input"
+        password="{{true}}"
+        value="{{password}}"
+        placeholder="请输入 6 位以上密码"
+        maxlength="72"
+        bindinput="onPasswordInput"
+      />
+    </view>
+
+    <block wx:if="{{mode === 'register'}}">
+      <view class="form-group">
+        <text class="label">你在家里的称呼（可选，默认同账号名）</text>
+        <input
+          class="input"
+          value="{{nickname}}"
+          placeholder="比如：罗大厨、老婆、妈妈、小宝"
+          maxlength="30"
+          bindinput="onNicknameInput"
+        />
+      </view>
+
+      <view class="form-group">
+        <text class="label">选一个可爱头像</text>
+        <view class="avatar-grid">
+          <view
+            wx:for="{{avatarOptions}}"
+            wx:key="*this"
+            class="avatar-item {{avatar === item ? 'avatar-active' : ''}}"
+            data-avatar="{{item}}"
+            bindtap="pickAvatar"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <text class="label">默认吃辣程度（之后可随时改）</text>
+        <view class="spice-row">
+          <view
+            wx:for="{{spiceLevels}}"
+            wx:key="*this"
+            class="spice-btn {{spiceLevel === item ? 'spice-active' : ''}}"
+            data-level="{{item}}"
+            bindtap="pickSpice"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{errorMsg}}" class="error-box">{{errorMsg}}</view>
+
+    <button class="btn-primary submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="handleSubmit">
+      {{mode === 'login' ? '进入小罗私房菜' : '注册并入座'}}
+    </button>
+
+    <view class="footer-note">暖胃又暖心 · 一家人围坐吃饭就是最好的时光</view>
+  </view>
+</view>

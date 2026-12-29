@@ -1,0 +1,71 @@
+<view class="page-pad">
+  <view class="header-box">
+    <view class="page-h1">🏆 家庭人气榜 & 夸夸墙</view>
+    <view class="page-sub">记录每一顿热气腾腾的饭菜与家人的夸奖</view>
+  </view>
+
+  <!-- Chef honor card -->
+  <view class="honor-card">
+    <view class="honor-bg">🌺</view>
+    <view class="honor-eyebrow">🏆 {{kitchenName}} · 主厨荣誉墙</view>
+    <view class="honor-title">{{chefBadge}} {{chefTitle}}</view>
+    <view class="honor-next">{{chefNextText}}</view>
+    <view class="honor-stats">
+      <view class="stat-col">
+        <view class="stat-num">{{totalFlowers}}</view>
+        <view class="stat-lbl">收获小红花</view>
+      </view>
+      <view class="stat-col">
+        <view class="stat-num">{{cookedOrders}}</view>
+        <view class="stat-lbl">已出餐顿数</view>
+      </view>
+      <view class="stat-col">
+        <view class="stat-num">{{dishCount}}</view>
+        <view class="stat-lbl">拿手私房菜</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Popular dishes -->
+  <view class="sec-h">🔥 全家最受欢迎菜品 Top 榜</view>
+  <view wx:if="{{topDishes.length === 0}}" class="card empty-box">
+    大家开始点单并送小红花后，这里会自动生成家庭最爱排行榜哦～
+  </view>
+  <view wx:for="{{topDishes}}" wx:key="dishId" class="card rank-row">
+    <view class="rank-num {{index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : ''}}">
+      {{index + 1}}
+    </view>
+    <image class="rank-img" src="{{item.displayImage}}" mode="aspectFill" />
+    <view class="rank-mid">
+      <view class="rank-name">{{item.name}}</view>
+      <view class="rank-meta">
+        <text>被点 {{item.orders}} 次</text>
+        <text class="rank-like">❤️ {{item.likes}} 赞</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Praise wall -->
+  <view class="sec-h mt-36">💌 家人夸夸留言墙</view>
+  <view wx:if="{{reviews.length === 0}}" class="card empty-box">
+    吃完大厨做的饭后，在「后厨」页面点「送大厨小红花」，夸夸留言会贴在这面墙上！
+  </view>
+  <view wx:for="{{reviews}}" wx:key="id" class="card rev-card">
+    <view class="rev-top">
+      <view class="rev-user">
+        <text class="rev-avatar">{{item.reviewerAvatar}}</text>
+        <view>
+          <view class="rev-name">{{item.reviewerName}}</view>
+          <view class="rev-date">{{item.dateText}}</view>
+        </view>
+      </view>
+      <text class="rev-flowers">{{item.flowersText}}</text>
+    </view>
+    <view class="rev-quote">“{{item.praise}}”</view>
+    <view wx:if="{{item.likedDishNames.length > 0}}" class="rev-dishes">
+      <text wx:for="{{item.likedDishNames}}" wx:for-item="dn" wx:key="*this" class="pill pill-red">
+        ❤️ {{dn}}
+      </text>
+    </view>
+  </view>
+</view>

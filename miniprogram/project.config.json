@@ -1,0 +1,27 @@
+{
+  "description": "小罗私房菜 · 家庭点餐微信小程序",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "coverView": true,
+    "autoAudits": false,
+    "showShadowRootInWxmlPanel": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.8",
+  "appid": "wxad635466cb1afa7c",
+  "projectname": "xiaoluo-sifangcai",
+  "condition": {}
+}

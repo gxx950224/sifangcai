@@ -1,0 +1,314 @@
+<view class="menu-page">
+  <!-- Cozy Illustrated Header -->
+  <view class="hero">
+    <image class="hero-img" src="/assets/images/kitchen-banner.jpg" mode="aspectFill" />
+    <view class="hero-mask"></view>
+
+    <view class="top-bar">
+      <view class="member-pill">
+        <text class="member-avatar">{{member.avatar}}</text>
+        <text class="member-name">{{member.nickname}}</text>
+        <text wx:if="{{isChef}}" class="chef-tag">大厨</text>
+      </view>
+      <view class="top-actions">
+        <view wx:if="{{isChef}}" class="btn-top-dark" bindtap="goAddDish">+ 上新菜</view>
+        <view class="btn-top-red" bindtap="openRandomModal">🎲 今天吃什么</view>
+      </view>
+    </view>
+
+    <view class="signboard">
+      <view class="sign-row">
+        <text class="sign-title">{{kitchenName}}</text>
+        <text class="pill pill-green">营业中</text>
+      </view>
+      <view class="notice-pill">📣 {{announcement}}</view>
+    </view>
+  </view>
+
+  <!-- Search bar -->
+  <view class="search-wrap">
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        value="{{search}}"
+        placeholder="搜菜名、食材或标签（如：红烧、土豆、下饭）"
+        bindinput="onSearchInput"
+      />
+      <text wx:if="{{search}}" class="search-clear" bindtap="clearSearch">✕</text>
+    </view>
+  </view>
+
+  <!-- Empty Menu State -->
+  <view wx:if="{{dishes.length === 0}}" class="empty-wrap">
+    <image class="empty-img" src="/assets/images/chef-empty.jpg" mode="aspectFit" />
+    <view class="empty-title">{{isChef ? '小罗私房菜开张啦！' : '大厨正在整理私房菜谱'}}</view>
+    <view class="empty-desc">
+      {{isChef ? '菜单由大厨亲自维护。快上传你的第一道拿手菜，拍张实拍图或挑张手绘插画，家人们马上就能点单！' : '菜单还没有上架菜品，快喊罗大厨上传几道拿手好菜吧～'}}
+    </view>
+    <view wx:if="{{isChef}}" class="empty-actions">
+      <button class="btn-primary" bindtap="goAddDish">👨‍🍳 上传第一道拿手菜</button>
+      <button class="btn-secondary mt-16" loading="{{seeding}}" bindtap="importDemo">✨ 先导入 4 道演示菜体验（随时可删）</button>
+    </view>
+  </view>
+
+  <!-- Split Takeaway Ordering Layout -->
+  <view wx:else class="split-body">
+    <!-- Left Categories -->
+    <scroll-view class="cat-rail" scroll-y>
+      <view
+        wx:for="{{categoryTabs}}"
+        wx:key="name"
+        class="cat-item {{selectedCategory === item.name ? 'cat-active' : ''}}"
+        data-cat="{{item.name}}"
+        bindtap="selectCategory"
+      >
+        <view wx:if="{{selectedCategory === item.name}}" class="cat-bar"></view>
+        <text class="cat-icon">{{item.icon}}</text>
+        <text class="cat-name">{{item.name}}</text>
+        <text wx:if="{{item.count > 0}}" class="cat-count">{{item.count}}</text>
+      </view>
+    </scroll-view>
+
+    <!-- Right Dish Feed -->
+    <scroll-view class="dish-feed" scroll-y>
+      <view class="feed-header">
+        <text class="feed-title">{{selectedCategory === '全部' ? '全部拿手菜' : selectedCategory}}（{{filteredDishes.length}}）</text>
+        <text wx:if="{{isChef}}" class="feed-add" bindtap="goAddDish">+ 添新菜</text>
+      </view>
+
+      <view wx:if="{{filteredDishes.length === 0}}" class="feed-empty">
+        这个分类下暂时还没有菜品哦
+      </view>
+
+      <view
+        wx:for="{{filteredDishes}}"
+        wx:key="id"
+        class="card dish-card {{!item.available ? 'dish-soldout' : ''}}"
+      >
+        <view class="dish-img-wrap" data-id="{{item.id}}" bindtap="openDetail">
+          <image class="dish-img" src="{{item.displayImage}}" mode="aspectFill" lazy-load />
+          <view wx:if="{{!item.available}}" class="soldout-mask">今日售罄</view>
+          <view wx:elif="{{item.spiceLevel !== '不辣'}}" class="spice-tag">🌶️{{item.spiceLevel}}</view>
+        </view>
+
+        <view class="dish-info">
+          <view data-id="{{item.id}}" bindtap="openDetail">
+            <view class="dish-name">{{item.name}}</view>
+            <view wx:if="{{item.description}}" class="dish-desc">{{item.description}}</view>
+            <view class="dish-meta">
+              <text class="meta-chip">⏱ {{item.cookTimeMinutes}}分钟</text>
+              <text wx:for="{{item.displayTags}}" wx:for-item="tg" wx:key="*this" class="meta-tag">{{tg}}</text>
+              <text wx:if="{{item.statText}}" class="meta-stat">{{item.statText}}</text>
+            </view>
+          </view>
+
+          <view class="dish-bottom">
+            <text class="pill pill-fun fun-pill">{{item.funPrice}}</text>
+            <view wx:if="{{item.available}}" class="stepper">
+              <view wx:if="{{item.cartQty > 0}}" class="step-minus" data-id="{{item.id}}" bindtap="decDish">−</view>
+              <text wx:if="{{item.cartQty > 0}}" class="step-num">{{item.cartQty}}</text>
+              <view class="step-plus" data-id="{{item.id}}" bindtap="incDish">+</view>
+            </view>
+            <text wx:else class="sold-text">暂不可点</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="bottom-spacer"></view>
+    </scroll-view>
+  </view>
+
+  <!-- Floating Cart Pill -->
+  <view wx:if="{{cartCount > 0 && !cartOpen}}" class="cart-pill-wrap">
+    <view class="cart-pill">
+      <view class="cart-left" bindtap="openCart">
+        <view class="cart-icon-circle">
+          <text>🧺</text>
+          <view class="cart-badge">{{cartCount}}</view>
+        </view>
+        <view class="cart-text-wrap">
+          <view class="cart-count-text">已选 {{cartCount}} 道菜</view>
+          <view class="cart-fun-text">{{cartFunSummary}}</view>
+        </view>
+      </view>
+      <view class="cart-go-btn" bindtap="openCart">去下单</view>
+    </view>
+  </view>
+
+  <!-- Checkout Sheet -->
+  <view wx:if="{{cartOpen}}" class="modal-mask" bindtap="closeCart">
+    <view class="modal-sheet" catchtap="noop">
+      <view class="modal-header">
+        <text class="modal-title">🧺 确认本顿点单（{{cartCount}} 道）</text>
+        <view class="modal-header-right">
+          <text class="clear-link" bindtap="clearCart">清空</text>
+          <view class="modal-close" bindtap="closeCart">✕</view>
+        </view>
+      </view>
+
+      <scroll-view class="sheet-body" scroll-y>
+        <view wx:for="{{cartItems}}" wx:key="id" class="cart-row">
+          <image class="cart-row-img" src="{{item.displayImage}}" mode="aspectFill" />
+          <view class="cart-row-info">
+            <view class="cart-row-name">{{item.dish.name}}</view>
+            <view class="cart-row-fun">{{item.dish.funPrice}}</view>
+          </view>
+          <view class="stepper">
+            <view class="step-minus" data-id="{{item.dish.id}}" bindtap="decDish">−</view>
+            <text class="step-num">{{item.quantity}}</text>
+            <view class="step-plus" data-id="{{item.dish.id}}" bindtap="incDish">+</view>
+          </view>
+        </view>
+
+        <view class="pledge-box">
+          <view class="pledge-label">💝 本单暖心约定（应付给罗大厨）</view>
+          <view class="pledge-val">{{cartFunSummary}}</view>
+        </view>
+
+        <view class="sheet-field">
+          <text class="sheet-label">用餐时段</text>
+          <view class="period-row">
+            <view
+              wx:for="{{mealPeriods}}"
+              wx:key="*this"
+              class="period-btn {{mealPeriod === item ? 'period-active' : ''}}"
+              data-period="{{item}}"
+              bindtap="pickMealPeriod"
+            >
+              {{item}}
+            </view>
+          </view>
+        </view>
+
+        <view class="sheet-field">
+          <text class="sheet-label">用餐日期</text>
+          <picker mode="date" value="{{mealDate}}" bindchange="onMealDateChange">
+            <view class="date-picker-val">📅 {{mealDate}}</view>
+          </picker>
+        </view>
+
+        <view class="taste-box">
+          <view class="taste-title">⚠️ 已自动附带「{{member.nickname}}」的口味档案给大厨</view>
+          <view class="taste-tags">
+            <text class="taste-chip">辣度：{{member.spiceLevel}}</text>
+            <text wx:for="{{member.dislikes}}" wx:key="*this" class="taste-chip">忌：{{item}}</text>
+            <text wx:if="{{member.dislikes.length === 0}}" class="taste-chip">不挑食</text>
+            <text wx:if="{{member.allergies}}" class="taste-chip-danger">过敏：{{member.allergies}}</text>
+          </view>
+        </view>
+
+        <view class="sheet-field">
+          <text class="sheet-label">给大厨的额外备注（可选）</text>
+          <input
+            class="sheet-input"
+            value="{{orderNote}}"
+            placeholder="想多加点什么、几点开饭都可以写在这里～"
+            maxlength="240"
+            bindinput="onOrderNoteInput"
+          />
+          <view class="chip-wrap">
+            <text
+              wx:for="{{quickOrderNotes}}"
+              wx:key="*this"
+              class="quick-chip"
+              data-note="{{item}}"
+              bindtap="appendQuickNote"
+            >
+              + {{item}}
+            </text>
+          </view>
+        </view>
+
+        <view class="sync-row" bindtap="toggleSyncGrocery">
+          <text class="sync-check">{{syncGrocery ? '☑' : '☐'}}</text>
+          <text class="sync-text">自动将所点菜品的食材同步到「买菜清单」</text>
+        </view>
+      </scroll-view>
+
+      <view class="sheet-footer">
+        <button class="btn-primary" loading="{{submittingOrder}}" disabled="{{submittingOrder}}" bindtap="submitOrder">
+          提交点单，通知罗大厨！
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Dish Detail Popup -->
+  <view wx:if="{{detailDish}}" class="modal-mask" bindtap="closeDetail">
+    <view class="modal-sheet" catchtap="noop">
+      <view class="detail-hero">
+        <image class="detail-img" src="{{detailDish.displayImage}}" mode="aspectFill" />
+        <view class="detail-close" bindtap="closeDetail">✕</view>
+        <view class="detail-cat">{{detailDish.category}}</view>
+      </view>
+      <view class="detail-body">
+        <view class="detail-top">
+          <view>
+            <view class="detail-name">{{detailDish.name}}</view>
+            <view class="detail-sub">⏱ 约 {{detailDish.cookTimeMinutes}} 分钟 · 🌶️ {{detailDish.spiceLevel}}</view>
+          </view>
+          <text class="pill pill-fun">{{detailDish.funPrice}}</text>
+        </view>
+        <view wx:if="{{detailDish.description}}" class="detail-desc">{{detailDish.description}}</view>
+        <view wx:if="{{detailDish.ingredients.length > 0}}" class="detail-ings">
+          <view class="sheet-label">🛒 所需主要食材</view>
+          <view class="chip-wrap">
+            <text wx:for="{{detailDish.ingredients}}" wx:key="name" class="ing-chip">
+              {{item.name}} {{item.amount}}
+            </text>
+          </view>
+        </view>
+        <button wx:if="{{detailDish.available}}" class="btn-primary mt-20" bindtap="addDetailToCart">
+          加入今日点餐车（{{detailDish.funPrice}}）
+        </button>
+        <view wx:else class="sold-banner">这道菜今日暂不供应（大厨已标记售罄）</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Random Picker Modal -->
+  <view wx:if="{{randomOpen}}" class="modal-mask" bindtap="closeRandomModal">
+    <view class="modal-sheet" catchtap="noop">
+      <view class="modal-header">
+        <text class="modal-title">🎲 今天吃什么？随机抽菜</text>
+        <view class="modal-close" bindtap="closeRandomModal">✕</view>
+      </view>
+      <view class="random-body">
+        <view class="seg-small">
+          <view class="seg-s-item {{randomMode === 'single' ? 'seg-s-active' : ''}}" data-mode="single" bindtap="setRandomMode">
+            🎁 单道盲盒抽签
+          </view>
+          <view class="seg-s-item {{randomMode === 'combo' ? 'seg-s-active' : ''}}" data-mode="combo" bindtap="setRandomMode">
+            🍽️ 一键搭配一桌菜
+          </view>
+        </view>
+
+        <view class="random-stage">
+          <view wx:if="{{pickedDishes.length === 0}}" class="random-idle">
+            <text class="random-dice">🎲</text>
+            <text class="random-tip">{{randomMode === 'single' ? '点下方开始抽签，看看今天和哪道菜有缘' : '智能按荤素汤组合，帮你配齐丰盛一桌菜'}}</text>
+          </view>
+          <view wx:else class="picked-list">
+            <view wx:for="{{pickedDishes}}" wx:key="id" class="picked-row">
+              <image class="picked-img" src="{{item.displayImage}}" mode="aspectFill" />
+              <view class="picked-info">
+                <view class="picked-name">{{item.name}}</view>
+                <view class="picked-fun">{{item.funPrice}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="random-btns">
+          <button class="btn-secondary flex-1" bindtap="rollRandom">
+            {{pickedDishes.length > 0 ? '换一组' : '开始抽菜'}}
+          </button>
+          <button wx:if="{{pickedDishes.length > 0}}" class="btn-primary flex-1" bindtap="addPickedToCart">
+            {{pickedDishes.length > 1 ? '整桌加购' : '就吃这道！'}}
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

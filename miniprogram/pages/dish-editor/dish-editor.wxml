@@ -1,0 +1,137 @@
+<view class="editor-page">
+  <!-- Image picker -->
+  <view class="card sec-card">
+    <view class="lbl">菜品配图（可拍实拍图，或选用手绘插画）</view>
+    <view class="img-top">
+      <image class="preview-img" src="{{displayImage}}" mode="aspectFill" />
+      <view class="img-right">
+        <button class="btn-upload" loading="{{uploading}}" disabled="{{uploading}}" bindtap="pickPhoto">
+          📷 拍照 / 从相册上传实拍图
+        </button>
+        <view class="hint">自动压缩并上传到你的阿里云服务器</view>
+      </view>
+    </view>
+    <scroll-view class="preset-scroll" scroll-x>
+      <view class="preset-row">
+        <view
+          wx:for="{{illustrationPresets}}"
+          wx:key="value"
+          class="preset-chip {{imageUrl === item.value ? 'preset-active' : ''}}"
+          data-val="{{item.value}}"
+          bindtap="pickPresetImage"
+        >
+          <image class="preset-img" src="{{item.preview}}" mode="aspectFill" />
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- Core details -->
+  <view class="card sec-card">
+    <view class="lbl">菜品名称 *</view>
+    <input class="input mb-22" value="{{name}}" maxlength="40" placeholder="比如：外婆红烧肉、酸辣土豆丝" bindinput="onNameInput" />
+
+    <view class="lbl">所属分类</view>
+    <view class="chip-wrap mb-22">
+      <view
+        wx:for="{{categories}}"
+        wx:key="*this"
+        class="sel-chip {{category === item ? 'sel-on' : ''}}"
+        data-val="{{item}}"
+        bindtap="pickCategory"
+      >{{item}}</view>
+    </view>
+
+    <view class="lbl">💝 趣味互动标价</view>
+    <input class="input mb-14" value="{{funPrice}}" maxlength="30" placeholder="例如：❤️ 1 颗爱心 / 🧹 负责洗碗" bindinput="onFunPriceInput" />
+    <view class="chip-wrap mb-22">
+      <view
+        wx:for="{{funPricePresets}}"
+        wx:key="*this"
+        class="fun-chip {{funPrice === item ? 'fun-on' : ''}}"
+        data-val="{{item}}"
+        bindtap="pickFunPrice"
+      >{{item}}</view>
+    </view>
+
+    <view class="two-col mb-22">
+      <view class="col">
+        <view class="lbl">辣度</view>
+        <view class="spice-grid">
+          <view
+            wx:for="{{spiceLevels}}"
+            wx:key="*this"
+            class="sp-cell {{spiceLevel === item ? 'sel-on' : ''}}"
+            data-val="{{item}}"
+            bindtap="pickSpice"
+          >{{item}}</view>
+        </view>
+      </view>
+      <view class="col">
+        <view class="lbl">⏱ 预计耗时（分钟）</view>
+        <input class="input" type="number" value="{{cookTimeMinutes}}" bindinput="onCookTimeInput" />
+      </view>
+    </view>
+
+    <view class="lbl">大厨推荐语 / 口味简介</view>
+    <textarea class="textarea mb-22" value="{{description}}" maxlength="160" placeholder="比如：慢炖入味，汤汁拌米饭能吃两碗～" bindinput="onDescInput" />
+
+    <view class="lbl">特色标签（最多选 6 个）</view>
+    <view class="chip-wrap">
+      <view
+        wx:for="{{tagOptions}}"
+        wx:key="label"
+        class="tag-chip {{item.selected ? 'tag-on' : ''}}"
+        data-val="{{item.label}}"
+        bindtap="toggleTag"
+      >#{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- Ingredients -->
+  <view class="card sec-card">
+    <view class="ing-head">
+      <view>
+        <view class="lbl mb-0">🛒 主要食材（自动汇总到买菜清单）</view>
+        <view class="hint">家人点这道菜时会自动带出所需食材</view>
+      </view>
+      <view class="add-ing-btn" bindtap="addIngredient">+ 加一行</view>
+    </view>
+
+    <view wx:for="{{ingredients}}" wx:key="idx" class="ing-row">
+      <input
+        class="input ing-name"
+        value="{{item.name}}"
+        data-idx="{{index}}"
+        data-field="name"
+        placeholder="食材名如：五花肉"
+        maxlength="40"
+        bindinput="onIngInput"
+      />
+      <input
+        class="input ing-amt"
+        value="{{item.amount}}"
+        data-idx="{{index}}"
+        data-field="amount"
+        placeholder="500g"
+        maxlength="30"
+        bindinput="onIngInput"
+      />
+      <view wx:if="{{ingredients.length > 1}}" class="del-ing" data-idx="{{index}}" bindtap="removeIngredient">✕</view>
+    </view>
+  </view>
+
+  <!-- Available switch -->
+  <view class="card avail-row">
+    <view>
+      <view class="lbl mb-0">今日可点状态</view>
+      <view class="hint">关闭后会显示「今日售罄」，家人暂不可点</view>
+    </view>
+    <switch checked="{{available}}" color="#4D8B55" bindchange="onAvailableChange" />
+  </view>
+
+  <button class="btn-primary save-btn" loading="{{saving}}" disabled="{{saving || uploading}}" bindtap="handleSave">
+    {{editingId ? '保存菜品修改' : '发布到小罗私房菜'}}
+  </button>
+</view>

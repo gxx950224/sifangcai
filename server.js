@@ -163,9 +163,18 @@ function createSession(uid) {
   return token;
 }
 
-function getAuthenticatedMember(req) {
+function extractSessionToken(req) {
+  const authHeader = String(req.headers.authorization || '').trim();
+  if (authHeader.toLowerCase().startsWith('bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) return bearer;
+  }
   const cookies = parseCookies(req);
-  const token = cookies[SESSION_COOKIE];
+  return cookies[SESSION_COOKIE] || '';
+}
+
+function getAuthenticatedMember(req) {
+  const token = extractSessionToken(req);
   if (!token) return null;
   const row = db
     .prepare(
@@ -405,7 +414,7 @@ app.post('/api/auth/register', (req, res) => {
   setSessionCookie(req, res, token);
   const member = mapMember(db.prepare('SELECT * FROM members WHERE uid = ?').get(uid));
   broadcastSync('members');
-  res.status(201).json({ member });
+  res.status(201).json({ member, token });
 });
 
 app.post('/api/auth/login', (req, res) => {
@@ -426,12 +435,11 @@ app.post('/api/auth/login', (req, res) => {
 
   const token = createSession(row.uid);
   setSessionCookie(req, res, token);
-  res.json({ member: mapMember(row) });
+  res.json({ member: mapMember(row), token });
 });
 
 app.post('/api/auth/logout', (req, res) => {
-  const cookies = parseCookies(req);
-  const token = cookies[SESSION_COOKIE];
+  const token = extractSessionToken(req);
   if (token) {
     db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token));
   }

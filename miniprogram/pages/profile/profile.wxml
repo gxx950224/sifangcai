@@ -1,0 +1,138 @@
+<view class="page-pad">
+  <!-- Member card -->
+  <view class="card top-card">
+    <view class="top-left">
+      <view class="avatar-box">{{member.avatar}}</view>
+      <view>
+        <view class="name-row">
+          <text class="my-name">{{member.nickname}}</text>
+          <text class="role-badge {{isChef ? 'role-chef' : 'role-fam'}}">
+            {{isChef ? '👨‍🍳 本店大厨' : '🍽️ 家庭食客'}}
+          </text>
+        </view>
+        <view class="my-user">账号：{{member.username}}</view>
+      </view>
+    </view>
+    <view class="logout-btn" bindtap="handleSignOut">退出</view>
+  </view>
+
+  <!-- Chef Studio -->
+  <view wx:if="{{isChef}}" class="card studio-card">
+    <view class="studio-head">
+      <view>
+        <view class="sec-title">👨‍🍳 大厨菜谱工作台（{{dishes.length}} 道）</view>
+        <view class="sec-sub">上传拿手菜、拍实拍图或一键切换售罄</view>
+      </view>
+      <view class="add-dish-btn" bindtap="goAddDish">+ 上传新菜</view>
+    </view>
+
+    <view wx:if="{{dishes.length === 0}}" class="empty-dash">
+      还没有上传任何菜品，点右上角「+ 上传新菜」开始录入吧！
+    </view>
+    <view wx:else class="dish-mgr-list">
+      <view wx:for="{{dishes}}" wx:key="id" class="dish-mgr-row">
+        <image class="dm-img" src="{{item.displayImage}}" mode="aspectFill" />
+        <view class="dm-mid">
+          <view class="dm-name">{{item.name}}</view>
+          <view class="dm-sub">{{item.category}} · {{item.funPrice}}</view>
+        </view>
+        <view class="dm-avail {{item.available ? 'dm-on' : 'dm-off'}}" data-id="{{item.id}}" bindtap="toggleDishAvailable">
+          {{item.available ? '可点' : '售罄'}}
+        </view>
+        <view class="dm-act" data-id="{{item.id}}" bindtap="goEditDish">✏️</view>
+        <view class="dm-act" data-id="{{item.id}}" bindtap="deleteDish">🗑️</view>
+      </view>
+    </view>
+
+    <!-- Kitchen Signboard Settings -->
+    <view class="divider"></view>
+    <view class="field-lbl">🏮 小馆招牌与今日公告</view>
+    <input class="input mb-14" value="{{kitchenName}}" maxlength="40" placeholder="小馆名称" bindinput="onKitchenNameInput" />
+    <input class="input mb-16" value="{{announcement}}" maxlength="160" placeholder="今日大厨公告，如：今晚炖了排骨汤～" bindinput="onAnnouncementInput" />
+    <button class="btn-dark" loading="{{savingSettings}}" bindtap="saveSettings">保存小馆设置</button>
+  </view>
+
+  <!-- My Taste Profile -->
+  <view class="card profile-card">
+    <view class="sec-title">😋 我的家庭口味档案</view>
+    <view class="sec-sub mb-22">每次点单会自动附带给罗大厨，不用反复嘱咐忌口啦</view>
+
+    <view class="field-lbl">家庭称呼</view>
+    <input class="input mb-20" value="{{nickname}}" maxlength="30" bindinput="onNicknameInput" />
+
+    <view class="field-lbl">头像</view>
+    <view class="avatar-grid mb-20">
+      <view
+        wx:for="{{avatarOptions}}"
+        wx:key="*this"
+        class="av-opt {{avatar === item ? 'av-active' : ''}}"
+        data-av="{{item}}"
+        bindtap="pickAvatar"
+      >{{item}}</view>
+    </view>
+
+    <view class="field-lbl">吃辣偏好</view>
+    <view class="spice-row mb-20">
+      <view
+        wx:for="{{spiceLevels}}"
+        wx:key="*this"
+        class="sp-btn {{spiceLevel === item ? 'sp-active' : ''}}"
+        data-lvl="{{item}}"
+        bindtap="pickSpice"
+      >{{item}}</view>
+    </view>
+
+    <view class="field-lbl">忌口 / 饮食偏好（点击选中）</view>
+    <view class="chip-wrap mb-16">
+      <view
+        wx:for="{{dislikeOptions}}"
+        wx:key="label"
+        class="dk-chip {{item.selected ? 'dk-on' : ''}}"
+        data-val="{{item.label}}"
+        bindtap="toggleDislike"
+      >{{item.selected ? '✕ ' : ''}}{{item.label}}</view>
+    </view>
+    <view class="custom-dk-row mb-20">
+      <input class="input flex-1" value="{{customDislike}}" maxlength="16" placeholder="自定义忌口（如：折耳根、芹菜）" bindinput="onCustomDislikeInput" />
+      <view class="add-dk-btn" bindtap="addCustomDislike">添加</view>
+    </view>
+
+    <view class="field-lbl">过敏食材提醒（红色高亮提示给大厨）</view>
+    <input class="input mb-20" value="{{allergies}}" maxlength="120" placeholder="如：花生、海鲜、芒果（没有可留空）" bindinput="onAllergiesInput" />
+
+    <view class="field-lbl">平时偏爱的口味 / 菜系</view>
+    <input class="input mb-24" value="{{favoriteNote}}" maxlength="160" placeholder="如：爱吃酸甜口、喜欢喝热汤" bindinput="onFavoriteNoteInput" />
+
+    <button class="btn-primary" loading="{{savingProfile}}" bindtap="saveProfile">保存我的口味档案</button>
+  </view>
+
+  <!-- Family Roster -->
+  <view class="card roster-card">
+    <view class="sec-title mb-20">👨‍👩‍👧‍👦 家庭成员口味一览（{{familyList.length}} 人）</view>
+    <view wx:for="{{familyList}}" wx:key="uid" class="fam-row">
+      <view class="fam-top">
+        <view class="fam-user">
+          <text class="fam-av">{{item.avatar}}</text>
+          <view>
+            <view class="fam-name">{{item.nickname}}{{item.isMe ? ' (我)' : ''}}</view>
+            <view class="fam-meta">{{item.roleText}} · 账号 {{item.username}}</view>
+          </view>
+        </view>
+        <view wx:if="{{isChef && !item.isMe}}" class="fam-btns">
+          <view wx:if="{{!item.isFounding}}" class="mini-btn" data-uid="{{item.uid}}" data-role="{{item.role}}" bindtap="toggleMemberChef">
+            {{item.role === 'chef' ? '取消大厨' : '设为大厨'}}
+          </view>
+          <view class="mini-btn" data-uid="{{item.uid}}" data-name="{{item.nickname}}" bindtap="resetMemberPassword">
+            改密
+          </view>
+        </view>
+      </view>
+      <view class="fam-tags">
+        <text class="pill pill-fun">辣度：{{item.spiceLevel}}</text>
+        <text wx:for="{{item.dislikes}}" wx:for-item="d" wx:key="*this" class="pill pill-red">忌：{{d}}</text>
+        <text wx:if="{{item.allergies}}" class="pill danger-pill">过敏：{{item.allergies}}</text>
+        <text wx:if="{{item.favoriteNote}}" class="pill pill-green">❤️ {{item.favoriteNote}}</text>
+      </view>
+    </view>
+  </view>
+</view>

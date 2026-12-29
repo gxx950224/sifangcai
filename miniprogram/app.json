@@ -1,0 +1,58 @@
+{
+  "pages": [
+    "pages/menu/menu",
+    "pages/orders/orders",
+    "pages/grocery/grocery",
+    "pages/rankings/rankings",
+    "pages/profile/profile",
+    "pages/auth/auth",
+    "pages/dish-editor/dish-editor"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFF9F0",
+    "navigationBarTitleText": "小罗私房菜",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF9F0"
+  },
+  "tabBar": {
+    "color": "#8E7360",
+    "selectedColor": "#D95B38",
+    "backgroundColor": "#FFFDF9",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/menu/menu",
+        "text": "点餐",
+        "iconPath": "assets/tabs/menu.png",
+        "selectedIconPath": "assets/tabs/menu-active.png"
+      },
+      {
+        "pagePath": "pages/orders/orders",
+        "text": "后厨",
+        "iconPath": "assets/tabs/orders.png",
+        "selectedIconPath": "assets/tabs/orders-active.png"
+      },
+      {
+        "pagePath": "pages/grocery/grocery",
+        "text": "买菜",
+        "iconPath": "assets/tabs/grocery.png",
+        "selectedIconPath": "assets/tabs/grocery-active.png"
+      },
+      {
+        "pagePath": "pages/rankings/rankings",
+        "text": "夸夸榜",
+        "iconPath": "assets/tabs/rankings.png",
+        "selectedIconPath": "assets/tabs/rankings-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "大厨/我",
+        "iconPath": "assets/tabs/profile.png",
+        "selectedIconPath": "assets/tabs/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
